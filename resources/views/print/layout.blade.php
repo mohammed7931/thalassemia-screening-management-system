@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title')</title><link rel="stylesheet" href="{{ asset('css/system.css') }}"></head><body>
+<div class="print-toolbar"><a class="btn-secondary" href="{{ route('staff.requests.show',$screening->id) }}">العودة للطلب</a><button type="button" class="btn-primary" onclick="window.print()">طباعة / حفظ PDF</button></div>
+<main class="print-sheet"><header class="print-head"><div class="system-brand"><span class="system-logo">+</span><div><strong>{{ config('app.name') === 'Laravel' ? 'نظام إدارة فحوصات الثلاسيميا' : config('app.name') }}</strong><small>Thalassemia Screening Management</small></div></div><div><h2>@yield('title')</h2><bdi>{{ $screening->request_number }}</bdi></div></header>
+<section class="stack"><h3>بيانات المراجع</h3><dl class="details-grid"><div><dt>الاسم الرباعي</dt><dd>{{ $screening->patient->full_name }}</dd></div><div><dt>رقم الهوية</dt><dd><bdi>{{ $screening->patient->national_id }}</bdi></dd></div><div><dt>تاريخ الميلاد</dt><dd>{{ $screening->patient->date_of_birth?->format('Y-m-d') }}</dd></div><div><dt>الجنس</dt><dd>{{ $screening->patient->gender==='male'?'ذكر':'أنثى' }}</dd></div></dl></section>
+<hr class="divider">@yield('body')
+</main></body></html>
