@@ -16,7 +16,7 @@ final class PatientService
                 'required',
                 'string',
                 'max:255',
-                'regex:/^\p{Arabic}+(?: +\p{Arabic}+){3}$/u',
+                'regex:/\A[\p{Zs}\p{Cf}]*(?:[\x{0621}-\x{063A}\x{0641}-\x{064A}][\x{0621}-\x{063A}\x{0640}-\x{065F}\x{0670}\p{Cf}]*)(?:\p{Zs}+[\p{Cf}]*[\x{0621}-\x{063A}\x{0641}-\x{064A}][\x{0621}-\x{063A}\x{0640}-\x{065F}\x{0670}\p{Cf}]*){3}[\p{Zs}\p{Cf}]*\z/u',
             ],
 
             'date_of_birth' => 'required|date_format:Y-m-d|before_or_equal:today',
