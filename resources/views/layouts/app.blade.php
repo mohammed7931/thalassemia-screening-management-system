@@ -10,8 +10,8 @@
 @php
     $user = auth()->user();
     $menus = match($user->role) {
-        'registration' => ['dashboard'=>'لوحة التحكم','registration.patients'=>'كشف المراجعين','registration.requests'=>'طلبات الفحص','registration.paid'=>'الطلبات المدفوعة'],
-        'finance' => ['finance.pending'=>'بانتظار الدفع','finance.history'=>'سجل المدفوعات'],
+        'registration' => ['dashboard'=>'لوحة التحكم','registration.patients'=>'كشف المراجعين','registration.requests'=>'طلبات الفحص','registration.paid'=>'الطلبات الجاهزة للاعتماد'],
+        'finance' => ['finance.pending'=>'بانتظار الدفع','finance.history'=>'المدفوعات والإعفاءات'],
         'laboratory' => ['laboratory.incoming'=>'الطلبات الواردة','laboratory.work'=>'الفحوصات قيد العمل','laboratory.ready'=>'التقارير الجاهزة','laboratory.completed'=>'التقارير الصادرة'],
         'management' => ['management.overview'=>'لوحة الإحصائيات','management.requests'=>'متابعة الطلبات','management.audit'=>'سجل التدقيق'],
         default => [],

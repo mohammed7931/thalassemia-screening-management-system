@@ -16,7 +16,24 @@
             <div class="form-grid">
                 <div class="field"><label for="new-id">رقم الهوية *</label><input id="new-id" type="text" wire:model.live.debounce.500ms="newPatient.national_id" maxlength="9" dir="ltr" inputmode="numeric">@error('newPatient.national_id')<p class="field-error">{{ $message }}</p><button type="button" class="btn-secondary btn-sm" wire:click="useExistingPatient">البحث عن هذا المراجع</button>@enderror</div>
                 <div class="field"><label for="new-name">الاسم الرباعي *</label><input id="new-name" type="text" wire:model="newPatient.full_name" maxlength="255" placeholder="الاسم الرباعي بالعربية">@error('newPatient.full_name')<p class="field-error">{{ $message }}</p>@enderror</div>
-                <div class="field"><label for="new-dob">تاريخ الميلاد *</label><input id="new-dob" type="date" dir="ltr" max="{{ now()->toDateString() }}" wire:model="newPatient.date_of_birth">@error('newPatient.date_of_birth')<p class="field-error">{{ $message }}</p>@enderror</div>
+                <div class="field"><label for="new-dob">تاريخ الميلاد *</label><div class="dob-picker" data-dob-picker data-dob-max="{{ now()->toDateString() }}">
+    <div class="dob-control">
+        <input id="new-dob" type="text" dir="ltr" readonly autocomplete="off" placeholder="YYYY-MM-DD" wire:model="newPatient.date_of_birth" data-dob-value>
+        <button type="button" class="btn-secondary" data-dob-open aria-controls="new-dob-panel" aria-expanded="false">اختيار التاريخ</button>
+    </div>
+    <div id="new-dob-panel" class="dob-panel" data-dob-panel wire:ignore hidden role="group" aria-label="اختيار تاريخ الميلاد">
+        <div class="dob-head">
+            <button type="button" class="dob-small" data-dob-back hidden>رجوع</button>
+            <strong data-dob-title aria-live="polite">اختر السنة</strong>
+            <button type="button" class="dob-small" data-dob-close>إغلاق</button>
+        </div>
+        <div class="dob-decade" data-dob-decade-row>
+            <label for="new-dob-decade">الفترة الزمنية</label>
+            <select id="new-dob-decade" data-dob-decade dir="ltr"></select>
+        </div>
+        <div class="dob-grid" data-dob-grid></div>
+    </div>
+</div>@error('newPatient.date_of_birth')<p class="field-error">{{ $message }}</p>@enderror</div>
                 <div class="field"><label for="new-gender">الجنس *</label><select id="new-gender" wire:model="newPatient.gender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select>@error('newPatient.gender')<p class="field-error">{{ $message }}</p>@enderror</div>
                 <div class="field"><label for="new-phone">رقم الهاتف *</label><input id="new-phone" type="text" wire:model="newPatient.phone" dir="ltr" maxlength="10" inputmode="numeric">@error('newPatient.phone')<p class="field-error">{{ $message }}</p>@enderror</div>
                 <div class="field"><label for="new-gov">المحافظة *</label><input id="new-gov" type="text" wire:model="newPatient.governorate" maxlength="255">@error('newPatient.governorate')<p class="field-error">{{ $message }}</p>@enderror</div>

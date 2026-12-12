@@ -14,7 +14,7 @@
     </form>
     <div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>المراجع</th><th>رقم الهوية</th><th>التاريخ</th><th>الحالة</th><th>الرسوم</th><th>الإجراء</th></tr></thead><tbody>
     @forelse($requests as $item)
-        <tr><td><bdi>{{ $item->request_number }}</bdi></td><td>{{ $item->patient->full_name }}</td><td><bdi class="number">{{ $item->patient->national_id }}</bdi></td><td class="nowrap">{{ $item->created_at->format('Y-m-d') }}</td><td><x-status :value="$item->status" /></td><td class="nowrap">{{ $item->fee }} ₪</td><td><a class="btn-primary" href="{{ route('staff.requests.show',$item->id) }}">عرض الطلب</a></td></tr>
+        <tr><td><bdi>{{ $item->request_number }}</bdi></td><td>{{ $item->patient->full_name }}</td><td><bdi class="number">{{ $item->patient->national_id }}</bdi></td><td class="nowrap">{{ $item->created_at->format('Y-m-d') }}</td><td><x-status :value="$item->status" /></td><td class="nowrap">{{ $item->amountDue() }} ₪ @if($item->exemption_percent > 0)<small> (إعفاء {{ $item->exemption_percent }}%)</small>@endif</td><td><a class="btn-primary" href="{{ route('staff.requests.show',$item->id) }}">عرض الطلب</a></td></tr>
     @empty<tr><td colspan="7" class="empty">لا توجد طلبات مطابقة.</td></tr>@endforelse
     </tbody></table></div>
     <x-pager :paginator="$requests" />

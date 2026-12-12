@@ -28,6 +28,7 @@ class ManagementController extends Controller
         }
 
         $totalFees = Payment::whereIn('screening_request_id', (clone $requests)->select('id'))->sum('amount');
+        $exemptedRequests = (clone $requests)->where('exemption_percent', '>', 0);
         $finalizedRequests = (clone $requests)->whereIn('status', [Status::RESULTS_READY, Status::COMPLETED])->select('id');
         $resultCounts = LabResult::whereIn('screening_request_id', $finalizedRequests)
             ->whereIn('result', ['positive', 'negative'])
@@ -39,6 +40,8 @@ class ManagementController extends Controller
             'total_requests' => (clone $requests)->count(),
             'total_collected_fees' => number_format((float) $totalFees, 2, '.', ''),
             'currency' => 'ILS',
+            'exempted_requests' => (clone $exemptedRequests)->count(),
+            'total_exempted_fees' => number_format((float) (clone $exemptedRequests)->sum('exemption_amount'), 2, '.', ''),
             'status_counts' => $statusCounts,
             'completed_reports' => $statusCounts[Status::COMPLETED],
             'positive_results' => (int) $resultCounts->get('positive', 0),

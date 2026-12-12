@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/finance/pending', [StaffController::class, 'queue'])->name('finance.pending');
         Route::get('/finance/history', [StaffController::class, 'queue'])->name('finance.history');
         Route::post('/staff/requests/{id}/confirm-payment', [PaymentController::class, 'confirmPayment'])->middleware(WebWorkflowResponse::class)->whereNumber('id')->name('staff.payment.confirm');
+        Route::post('/staff/requests/{id}/exempt-fee', [PaymentController::class, 'exemptFee'])->middleware(WebWorkflowResponse::class)->whereNumber('id')->name('staff.payment.exempt');
     });
     Route::middleware('role:laboratory')->group(function () {
         Route::get('/laboratory/incoming', [StaffController::class, 'queue'])->name('laboratory.incoming');

@@ -40,6 +40,7 @@ final class WebWorkflowResponse
             'staff.request.hold' => 'تم تعليق الطلب.',
             'staff.request.resume' => 'تم استئناف الطلب.',
             'staff.payment.confirm' => 'تم تأكيد الدفع.',
+            'staff.payment.exempt' => 'تم تسجيل الإعفاء. إذا تبقى مبلغ مستحق، يجب تأكيد دفعه قبل اعتماد الطلب.',
             'staff.lab.accept' => 'تم استقبال الطلب في المختبر.',
             'staff.lab.sample' => 'تم تسجيل سحب العينة.',
             'staff.lab.results' => 'تم حفظ النتائج الأولية.',

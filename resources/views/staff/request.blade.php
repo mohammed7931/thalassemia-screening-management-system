@@ -4,6 +4,7 @@
 @php
     $status = $screening->status;
     $patient = $screening->patient;
+    $exempt = $screening->exemption_percent > 0;
     $backRoute = match($role) {
         'registration'=>'registration.requests',
         'finance'=>$screening->payment ? 'finance.history' : 'finance.pending',
@@ -21,13 +22,14 @@
 </section>
 <section class="system-card stack">
     <h2>الدفع وحالة الطلب</h2>
-    <dl class="details-grid"><div><dt>رسوم الفحص</dt><dd>{{ $screening->fee }} شيكل</dd></div><div><dt>طريقة الدفع</dt><dd>تحويل بنكي</dd></div><div><dt>حالة الدفع</dt><dd>{{ $screening->payment ? 'تم التأكيد' : 'لم يؤكد بعد' }}</dd></div><div><dt>وقت تأكيد الدفع</dt><dd>{{ $screening->payment?->confirmed_at?->format('Y-m-d H:i') ?? '—' }}</dd></div><div><dt>وقت اعتماد الطلب</dt><dd>{{ $screening->approved_at?->format('Y-m-d H:i') ?? '—' }}</dd></div><div><dt>حالة الطلب</dt><dd><x-status :value="$status" /></dd></div></dl>
+    <dl class="details-grid"><div><dt>رسوم الفحص الأصلية</dt><dd>{{ $screening->fee }} شيكل</dd></div><div><dt>نسبة الإعفاء</dt><dd>{{ $screening->exemption_percent }}%</dd></div><div><dt>قيمة الإعفاء</dt><dd>{{ $screening->exemption_amount }} شيكل</dd></div><div><dt>المبلغ المطلوب بعد الإعفاء</dt><dd>{{ $screening->amountDue() }} شيكل</dd></div><div><dt>المبلغ المحصل</dt><dd>{{ $screening->payment ? $screening->payment->amount . ' شيكل' : '—' }}</dd></div><div><dt>حالة الدفع</dt><dd>{{ $screening->payment ? ($screening->exemption_percent === 100 ? 'معفى بالكامل' : 'تم التأكيد') : 'بانتظار الدفع' }}</dd></div><div><dt>وقت التسوية المالية</dt><dd>{{ $screening->payment?->confirmed_at?->format('Y-m-d H:i') ?? '—' }}</dd></div><div><dt>وقت اعتماد الطلب</dt><dd>{{ $screening->approved_at?->format('Y-m-d H:i') ?? '—' }}</dd></div><div><dt>حالة الطلب</dt><dd><x-status :value="$status" /></dd></div></dl>
+    @if($exempt && in_array($role,['finance','management'],true))<div class="notice notice-warning">سبب الإعفاء: {{ $screening->exemption_reason }}<br>نفذه: {{ $screening->exemptedBy?->name ?? '—' }} — {{ $screening->exempted_at?->format('Y-m-d H:i') }}</div>@endif
     @if($status === 'on_hold')<div class="notice notice-warning">الطلب معلّق. السبب: {{ $screening->hold_reason ?: 'لم يحدد' }}</div>@endif
 </section>
 @if($role==='registration')
     <section class="system-card stack"><h2>إجراءات التسجيل</h2>
         @if($status==='payment_confirmed')
-        <form method="POST" action="{{ route('staff.request.approve',$screening->id) }}" data-workflow data-confirm="اعتماد الطلب وإرساله إلى المختبر؟" class="actions">@csrf<button type="submit" class="btn-primary">اعتماد الطلب</button><span class="muted">تم تأكيد الدفع من المالية.</span></form>
+        <form method="POST" action="{{ route('staff.request.approve',$screening->id) }}" data-workflow data-confirm="اعتماد الطلب وإرساله إلى المختبر؟" class="actions">@csrf<button type="submit" class="btn-primary">اعتماد الطلب</button><span class="muted">{{ $screening->exemption_percent === 100 ? 'تم إعفاء الطلب بالكامل من المالية.' : 'تم تأكيد الدفع من المالية.' }}</span></form>
         @endif
         @if($screening->approved_at && in_array($status,['approved','lab_accepted','results_ready','completed'],true))<div><a class="btn-primary" href="{{ route('registration.print',$screening->id) }}" target="_blank" rel="noopener">طباعة طلب الفحص</a></div>@endif
         @if(in_array($status,\App\Support\ScreeningStatus::HOLDABLE,true))
@@ -39,8 +41,25 @@
     <section class="system-card stack"><h2>إجراءات المالية</h2>
         @if($status==='pending_payment')
             <p class="muted">راجع إثبات التحويل البنكي في النظام المالي قبل تأكيد الدفع. لا يتم إصدار إيصال مالي من هذا النظام.</p>
-            <form method="POST" action="{{ route('staff.payment.confirm',$screening->id) }}" data-workflow data-confirm="تأكيد استلام رسوم الفحص؟" class="stack">@csrf<label class="check-label"><input type="checkbox" name="proof_checked" value="1" required> تم التحقق من إثبات التحويل البنكي بقيمة {{ $screening->fee }} شيكل.</label><div><button type="submit" class="btn-primary">تأكيد الدفع</button></div></form>
-        @else<p class="muted">لا يمكن تأكيد دفع جديد لهذا الطلب في حالته الحالية.</p>@endif
+            <form method="POST" action="{{ route('staff.payment.confirm',$screening->id) }}" data-workflow data-confirm="تأكيد استلام رسوم الفحص؟" class="stack">@csrf<input type="hidden" name="expected_amount" value="{{ $screening->amountDue() }}"><label class="check-label"><input type="checkbox" name="proof_checked" value="1" required> تم التحقق من إثبات التحويل البنكي بقيمة {{ $screening->amountDue() }} شيكل.</label><div><button type="submit" class="btn-primary">تأكيد الدفع</button></div></form>
+            @if(!$exempt)
+            <details class="stack" @if(old('exemption_percent') || $errors->has('exemption_reason') || $errors->has('exemption_percent')) open @endif>
+                <summary class="btn-secondary">إعفاء من الرسوم</summary>
+                <form method="POST" action="{{ route('staff.payment.exempt',$screening->id) }}" data-workflow data-confirm="تأكيد نسبة الإعفاء المختارة؟ لا يمكن تغييرها بعد الحفظ." class="stack">@csrf
+                    <div class="field"><label for="exemption-percent">نسبة الإعفاء</label><select name="exemption_percent" id="exemption-percent" required>
+                        <option value="">اختر نسبة الإعفاء</option>
+                        @foreach([25,50,75,100] as $percent)
+                            @php($remaining = (round((float)$screening->fee*100) - round((float)$screening->fee*100*$percent/100))/100)
+                            <option value="{{ $percent }}" @selected((string)old('exemption_percent') === (string)$percent)>{{ $percent }}% — المتبقي {{ number_format($remaining,2,'.','') }} شيكل</option>
+                        @endforeach
+                    </select></div>
+                    <p class="muted">الإعفاء لهذا الطلب فقط. الإعفاء الجزئي يتطلب تأكيد دفع المبلغ المتبقي؛ الإعفاء الكامل يرسل الطلب إلى التسجيل مباشرة.</p>
+                    <div class="field"><label for="exemption-reason">سبب الإعفاء (مطلوب)</label><textarea name="exemption_reason" id="exemption-reason" rows="2" maxlength="500" required>{{ old('exemption_reason') }}</textarea></div>
+                    <div><button type="submit" class="btn-primary">تأكيد الإعفاء</button></div>
+                </form>
+            </details>
+            @else<p class="muted">تم تسجيل الإعفاء بنسبة {{ $screening->exemption_percent }}%. يرجى تأكيد دفع المبلغ المتبقي.</p>@endif
+        @else<p class="muted">لا يمكن تنفيذ دفع أو إعفاء جديد لهذا الطلب في حالته الحالية.</p>@endif
     </section>
 @elseif($role==='laboratory')
     <section class="system-card stack"><h2>إجراءات المختبر</h2>

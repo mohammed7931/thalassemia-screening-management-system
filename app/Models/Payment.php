@@ -15,6 +15,11 @@ class Payment extends Model
         'confirmed_at',
     ];
 
+    public function isExempt(): bool
+    {
+        return $this->payment_method === 'fee_exemption';
+    }
+
     protected $casts = [
         'amount' => 'decimal:2',
         'confirmed_at' => 'datetime',

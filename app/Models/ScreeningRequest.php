@@ -14,6 +14,11 @@ class ScreeningRequest extends Model
         'request_number',
         'status',
         'fee',
+        'exemption_percent',
+        'exemption_amount',
+        'exemption_reason',
+        'exempted_by',
+        'exempted_at',
         'approved_by',
         'approved_at',
         'held_by',
@@ -28,7 +33,12 @@ class ScreeningRequest extends Model
         'report_issued_at',
     ];
 
+    protected $hidden = ['exemption_reason'];
+
     protected $casts = [
+        'exemption_percent' => 'integer',
+        'exemption_amount' => 'decimal:2',
+        'exempted_at' => 'datetime',
         'fee' => 'decimal:2',
         'approved_at' => 'datetime',
         'held_at' => 'datetime',
@@ -36,6 +46,16 @@ class ScreeningRequest extends Model
         'results_finalized_at' => 'datetime',
         'report_issued_at' => 'datetime',
     ];
+
+    public function amountDue(): string
+    {
+        return number_format((round((float) $this->fee * 100) - round((float) $this->exemption_amount * 100)) / 100, 2, '.', '');
+    }
+
+    public function exemptedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'exempted_by');
+    }
 
     public function patient(): BelongsTo
     {

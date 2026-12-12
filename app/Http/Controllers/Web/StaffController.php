@@ -31,9 +31,9 @@ final class StaffController extends Controller
         $route = $request->route()->getName();
         [$title, $subtitle, $statuses] = match ($route) {
             'registration.requests' => ['طلبات الفحص', 'متابعة طلبات المراجعين وحالاتها', Status::ALL],
-            'registration.paid' => ['الطلبات المدفوعة', 'اعتماد الطلبات بعد تأكيد المالية', [Status::PAYMENT_CONFIRMED]],
-            'finance.pending' => ['بانتظار الدفع', 'التحقق من التحويل البنكي وتأكيد الرسوم', [Status::PENDING_PAYMENT]],
-            'finance.history' => ['سجل المدفوعات', 'الطلبات التي تم تأكيد رسومها', Status::ALL],
+            'registration.paid' => ['الطلبات الجاهزة للاعتماد', 'اعتماد الطلبات المدفوعة والمعفاة بعد تسوية المالية', [Status::PAYMENT_CONFIRMED]],
+            'finance.pending' => ['بانتظار الدفع', 'تأكيد التحويل البنكي أو الإعفاء من الرسوم', [Status::PENDING_PAYMENT]],
+            'finance.history' => ['سجل المدفوعات والإعفاءات', 'الطلبات المدفوعة والمعفاة من الرسوم', Status::ALL],
             'laboratory.incoming' => ['طلبات المختبر الواردة', 'استقبال طلبات الفحص المعتمدة', [Status::APPROVED]],
             'laboratory.work' => ['الفحوصات قيد العمل', 'سحب العينات وإدخال النتائج', [Status::LAB_ACCEPTED]],
             'laboratory.ready' => ['التقارير الجاهزة', 'إصدار التقارير بعد اعتماد النتائج', [Status::RESULTS_READY]],
