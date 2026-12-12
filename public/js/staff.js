@@ -110,7 +110,20 @@ window.addEventListener('pageshow', () => {
             const input = get(root,'[data-dob-value]');
             input.value = value;
             // Livewire's wire:model on a text input listens to the input event.
-            input.dispatchEvent(new Event('input',{bubbles:true}));
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+input.dispatchEvent(new Event('change', { bubbles: true }));
+
+const componentRoot = input.closest('[wire\\:id]');
+
+if (componentRoot && window.Livewire) {
+    const component = window.Livewire.find(
+        componentRoot.getAttribute('wire:id')
+    );
+
+    if (component) {
+        component.$set('newPatient.date_of_birth', value, false);
+    }
+}
             close(root,true);
         }
     });
