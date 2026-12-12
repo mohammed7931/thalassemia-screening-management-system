@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'نظام الثلاسيميا')</title>
-    <link rel="stylesheet" href="{{ asset('css/system.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/system.css') . '?v=' . filemtime(public_path('css/system.css')) }}">
     @livewireStyles
 </head>
 <body>
@@ -41,6 +41,6 @@
     </div>
 </div>
 @livewireScripts
-<script src="{{ asset('js/staff.js') }}" defer></script>
+<script src="{{ asset('js/staff.js') . '?v=' . filemtime(public_path('js/staff.js')) }}" defer></script>
 </body>
 </html>
