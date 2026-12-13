@@ -5,7 +5,7 @@
 <section class="system-card stack"><form method="GET" class="filter-grid">
     @foreach(['request_id'=>'المعرف الداخلي للطلب','patient_id'=>'المعرف الداخلي للمراجع','user_id'=>'معرف الموظف'] as $key=>$label)<div class="field"><label for="{{ $key }}">{{ $label }}</label><input type="number" min="1" name="{{ $key }}" id="{{ $key }}" value="{{ request($key) }}"></div>@endforeach
     <div class="field"><label for="action">نوع العملية</label><select name="action" id="action"><option value="">جميع العمليات</option>@foreach(\App\Support\UiLabels::ACTIONS as $key=>$label)<option value="{{ $key }}" @selected(request('action')===$key)>{{ $label }}</option>@endforeach</select></div>
-    <div class="field"><label for="from">من تاريخ العملية</label><input type="date" id="from" name="from" value="{{ request('from') }}"></div><div class="field"><label for="to">إلى تاريخ العملية</label><input type="date" id="to" name="to" value="{{ request('to') }}"></div>
+    <div class="field"><label for="from">من تاريخ العملية</label><x-date-picker id="from" name="from" :value="request('from')" :clearable="true" /></div><div class="field"><label for="to">إلى تاريخ العملية</label><x-date-picker id="to" name="to" :value="request('to')" :clearable="true" /></div>
     <div class="actions"><button type="submit" class="btn-primary">بحث</button><a href="{{ route('management.audit') }}" class="btn-secondary">تفريغ</a></div>
 </form><p class="muted">عدد السجلات المطابقة: {{ $logs->total() }}</p>
 <div class="table-wrap"><table><thead><tr><th>التاريخ والوقت</th><th>الموظف</th><th>العملية</th><th>الطلب</th><th>المراجع</th><th>الحالة السابقة</th><th>الحالة الجديدة</th></tr></thead><tbody>

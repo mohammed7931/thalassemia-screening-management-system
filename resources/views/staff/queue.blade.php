@@ -8,8 +8,8 @@
         @if(isset($filters['patient_id']))<input type="hidden" name="patient_id" value="{{ $filters['patient_id'] }}">@endif
         <div class="field"><label for="search">بحث</label><input id="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="رقم الطلب، الهوية، الاسم" maxlength="100"></div>
         @if(count($statuses)>1)<div class="field"><label for="status">الحالة</label><select id="status" name="status"><option value="">جميع الحالات</option>@foreach($statuses as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ \App\Support\UiLabels::status($status) }}</option>@endforeach</select></div>@endif
-        <div class="field"><label for="from">من تاريخ إنشاء الطلب</label><input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}"></div>
-        <div class="field"><label for="to">إلى تاريخ إنشاء الطلب</label><input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}"></div>
+        <div class="field"><label for="from">من تاريخ إنشاء الطلب</label><x-date-picker id="from" name="from" :value="$filters['from'] ?? ''" :clearable="true" /></div>
+        <div class="field"><label for="to">إلى تاريخ إنشاء الطلب</label><x-date-picker id="to" name="to" :value="$filters['to'] ?? ''" :clearable="true" /></div>
         <div class="actions"><button type="submit" class="btn-primary">بحث</button><a href="{{ url()->current() }}" class="btn-secondary">تفريغ</a></div>
     </form>
     <div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>المراجع</th><th>رقم الهوية</th><th>التاريخ</th><th>الحالة</th><th>الرسوم</th><th>الإجراء</th></tr></thead><tbody>

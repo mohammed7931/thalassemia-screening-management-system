@@ -69,7 +69,7 @@ window.addEventListener('pageshow', () => {
         const oldYear = Number(get(root,'[data-dob-value]').value.slice(0,4));
         const firstYear = 1900;
         const maxDecade = Math.floor(maxYear/10)*10;
-        const decade = oldYear >= firstYear && oldYear <= maxYear ? Math.floor(oldYear/10)*10 : Math.min(1990,maxDecade);
+        const decade = oldYear >= firstYear && oldYear <= maxYear ? Math.floor(oldYear/10)*10 : Math.min(Math.floor(Number(root.dataset.dobDefaultYear || new Date().getFullYear()) / 10) * 10, maxDecade);
         states.set(root,{step:'year',year:null,month:null,decade,max,maxYear,maxMonth});
         const select = get(root,'[data-dob-decade]');
         select.replaceChildren();
@@ -90,10 +90,18 @@ window.addEventListener('pageshow', () => {
             if (other !== root && states.has(other)) close(other);
         });
         if (!root) return;
-        const action = event.target.closest('[data-dob-open],[data-dob-value],[data-dob-close],[data-dob-back],[data-dob-choice]');
+        const action = event.target.closest('[data-dob-open],[data-dob-value],[data-dob-close],[data-dob-back],[data-dob-choice],[data-dob-clear]');
         if (!action) return;
         if (action.matches('[data-dob-open],[data-dob-value]')) { open(root); return; }
         if (action.matches('[data-dob-close]')) { close(root,true); return; }
+        if (action.matches('[data-dob-clear]')) {
+            const input = get(root,'[data-dob-value]');
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            close(root);
+            return;
+        }
         const s = states.get(root);
         if (!s) return;
         if (action.matches('[data-dob-back]')) {
@@ -121,7 +129,8 @@ if (componentRoot && window.Livewire) {
     );
 
     if (component) {
-        component.$set('newPatient.date_of_birth', value, false);
+        const model = input.getAttribute('wire:model');
+        if (model) component.$set(model, value, false);
     }
 }
             close(root,true);
