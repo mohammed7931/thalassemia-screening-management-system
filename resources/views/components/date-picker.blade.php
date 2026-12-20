@@ -1,59 +1,51 @@
-@props([
-    'id',
-    'value' => '',
-    'max' => null,
-    'defaultYear' => null,
-    'clearable' => false,
-])
-<div class="dob-picker" data-dob-picker data-dob-max="{{ $max ?? '9999-12-31' }}" data-dob-default-year="{{ $defaultYear ?? now()->year }}">
-    <div class="dob-control">
-    <button type="button"
-        class="dob-icon"
-        data-dob-open
-        aria-label="اختيار التاريخ"
-        title="اختيار التاريخ"
-        aria-controls="{{ $id }}-panel"
-        aria-expanded="false">
-        <svg width="19" height="19" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            stroke-width="1.7" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="2"/>
-            <path d="M16 3v4M8 3v4M3 10h18"/>
-        </svg>
-    </button>
-
-    <input id="{{ $id }}" type="text"
-        dir="ltr" readonly autocomplete="off"
-        placeholder="YYYY-MM-DD"
-        value="{{ $value ?? '' }}"
-        {{ $attributes }} data-dob-value>
-
-    @if($clearable)
-        <button type="button"
-            class="dob-icon dob-clear"
-            data-dob-clear
-            aria-label="مسح التاريخ"
-            title="مسح التاريخ">
-            <svg width="16" height="16" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round"
-                aria-hidden="true">
-                <path d="m6 6 12 12M18 6 6 18"/>
+@props(['id', 'value' => '', 'max' => null, 'defaultYear' => null, 'clearable' => false])
+@php($label = $clearable ? ($id === 'from' ? 'تاريخ البداية' : 'تاريخ النهاية') : 'تاريخ الميلاد')
+<div class="staff-date" wire:key="{{ $id }}"
+     x-data="staffDatePicker(@js(now()->toDateString()), @js($max), @js($defaultYear))">
+    <div class="staff-date-control">
+        <button type="button" @click="open()" aria-haspopup="dialog" aria-label="اختيار {{ $label }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M16 3v4M8 3v4M3 10h18"/>
             </svg>
         </button>
-    @endif
-</div>
-    <div id="{{ $id }}-panel" class="dob-panel" data-dob-panel wire:ignore hidden role="group" aria-label="اختيار التاريخ">
-        <div class="dob-head">
-            <button type="button" class="dob-small" data-dob-back hidden>رجوع</button>
-            <strong data-dob-title aria-live="polite">اختر السنة</strong>
-            <button type="button" class="dob-small" data-dob-close>إغلاق</button>
-        </div>
-        <div class="dob-decade" data-dob-decade-row>
-            <label for="{{ $id }}-decade">الفترة الزمنية</label>
-            <select id="{{ $id }}-decade" data-dob-decade dir="ltr"></select>
-        </div>
-        <div class="dob-grid" data-dob-grid></div>
+        <input id="{{ $id }}" x-ref="field" value="{{ $value }}" autocomplete="off" {{ $attributes }} type="text" readonly dir="ltr"
+               aria-required="{{ !$clearable ? 'true' : 'false' }}" placeholder="YYYY-MM-DD"
+               aria-haspopup="dialog" @click="open()" @keydown.enter.prevent="open()" @keydown.space.prevent="open()">
+        @if($clearable)
+            <button type="button" class="staff-date-clear" @click="commit('')" aria-label="مسح {{ $label }}" title="مسح التاريخ">×</button>
+        @endif
     </div>
+    <dialog wire:ignore x-ref="panel" class="staff-date-panel" aria-label="{{ $label }}"
+            @click.self="$refs.panel.close()">
+        <div class="staff-date-body">
+            <header>
+                <strong aria-live="polite" x-text="heading"></strong>
+                <button type="button" @click="$refs.panel.close()">إغلاق</button>
+            </header>
+            <div class="staff-decades" x-show="step === 'year'">
+                <button type="button" @click="decade -= 10" :disabled="decade === 1900" aria-label="العقد السابق">→</button>
+                @if($clearable)
+                <span dir="ltr" x-text="decade + ' – ' + Math.min(decade + 9, maxYear)"></span>
+                @else
+                <select dir="ltr" x-model.number="decade" aria-label="الفترة الزمنية">
+                    <template x-for="start in decades" :key="start">
+                        <option :value="start" :selected="start === decade" x-text="start + ' – ' + Math.min(start + 9, maxYear)"></option>
+                    </template>
+                </select>
+                @endif
+                <button type="button" @click="decade += 10" :disabled="decade + 10 > maxYear" aria-label="العقد التالي">←</button>
+            </div>
+            <div class="staff-date-grid" :data-step="step" x-ref="choices">
+                <template x-for="item in options" :key="step + item.value">
+                    <button type="button" :disabled="item.disabled" :aria-pressed="item.selected"
+                            @click="choose(item.value)" x-text="item.label"></button>
+                </template>
+            </div>
+            <footer>
+                <button type="button" @click="commit(today)">اليوم</button>
+                <button type="button" x-show="step !== 'year'" @click="back()">رجوع</button>
+            </footer>
+        </div>
+    </dialog>
 </div>
